@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammed Al Zuraiqi · BCS 402 Problem Tools</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="html/tool-shell.css">
+<style>
+  /* Page-local styles only — homepage-specific tweaks */
+
+  .home-wrap { max-width: 1080px; }
+
+  .intro-block {
+    max-width: 720px;
+    margin: 0 auto 8px;
+    text-align: center;
+  }
+  .intro-block p { color: var(--muted); font-size: 16px; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 6px 0 28px;
+  }
+  .filter-bar button {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    background: var(--paper);
+    color: var(--muted);
+    border: 1px solid var(--rule-strong);
+    padding: 7px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .filter-bar button:hover { border-color: var(--accent); color: var(--accent-strong); }
+  .filter-bar button.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .home-module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin: 8px 0 30px;
+  }
+
+  a.module-card {
+    position: relative;
+    overflow: hidden;
+  }
+  a.module-card .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  a.module-card .card-tags .tag-pill {
+    font-size: 9.5px;
+    padding: 3px 8px;
+  }
+  a.module-card .ttl { font-size: 17px; }
+  a.module-card .desc { font-size: 13.5px; line-height: 1.4; }
+  a.module-card .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  a.module-card .meta .go {
+    font-family: var(--sans);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--dim);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    padding: 30px 0;
+    display: none;
+  }
+
+  .stats-strip {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    margin: 22px 0 0;
+    font-family: var(--sans);
+  }
+  .stats-strip .stat-item { text-align: center; }
+  .stats-strip .stat-item .num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+  .stats-strip .stat-item .lbl {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">BCS 402 · Computability &amp; Complexity</div>
+  <h1>Mohammed Al Zuraiqi's Problem Tools</h1>
+  <p class="sub">Interactive, animated walkthroughs built to make the trickiest proofs click.</p>
+  <p class="tag">Pick a problem below — each one opens as its own step-by-step tool.</p>
+</header>
+
+<div class="wrap home-wrap">
+
+  <section style="border-top:0;padding-top:34px;">
+    <div class="intro-block">
+      <p>
+        Every tool here breaks a proof down into slides you can step through at your own pace —
+        with diagrams, animations, and worked examples instead of just a wall of text.
+        Use the filters to jump to a specific lecture or round, or just browse everything below.
+      </p>
+    </div>
+
+    <div class="stats-strip" id="stats-strip"></div>
+  </section>
+
+  <section style="border-top:0;">
+    <div class="section-label">Browse tools</div>
+
+    <div class="filter-bar" id="filter-bar"></div>
+
+    <div class="home-module-grid" id="tool-grid"></div>
+
+    <div class="empty-state" id="empty-state">No tools match that filter yet.</div>
+  </section>
+
+</div>
+
+<footer class="foot">Mohammed Al Zuraiqi · BCS 402 · Dr. Arash Kermani · CUD</footer>
+
+<script>
+(function () {
+  // ── Tool catalogue ──────────────────────────────────────────────
+  // Add a new entry here whenever a new tool file is dropped into /html
+  const TOOLS = [
+    {
+      href: 'html/p10-elba-undecidable.html',
+      problem: 'P10',
+      lecture: 'L7',
+      title: 'E<sub>LBA</sub> is Undecidable',
+      desc: 'A step-by-step proof using computation histories and the LBA B\u2098,w construction.',
+      round: 'R1',
+      points: '30 pts',
+      slides: '6 Slides',
+      clo: 'CLO-2'
+    },
+    {
+      href: 'html/p30-hampath-reduction.html',
+      problem: 'P30',
+      lecture: 'L12',
+      title: '3SAT &rarr;<sub>p</sub> HAMPATH',
+      desc: 'Variable diamonds + clause nodes. Hamiltonian path = satisfying assignment.',
+      round: 'R2',
+      points: '30 pts',
+      slides: '5 Slides',
+      clo: 'CLO-4'
+    },
+    {
+      href: 'html/p47-nl-pspace.html',
+      problem: 'P47',
+      lecture: 'L16',
+      title: 'NL &sub;&#8402; PSPACE',
+      desc: 'Proven strict, via Savitch\u2019s theorem and the space hierarchy theorem.',
+      round: 'R3',
+      points: '40 pts',
+      slides: null,
+      clo: 'CLO-5'
+    }
+  ];
+
+  const grid = document.getElementById('tool-grid');
+  const filterBar = document.getElementById('filter-bar');
+  const emptyState = document.getElementById('empty-state');
+  const statsStrip = document.getElementById('stats-strip');
+
+  // ── Stats strip ──
+  const rounds = new Set(TOOLS.map(t => t.round));
+  const lectures = new Set(TOOLS.map(t => t.lecture));
+  statsStrip.innerHTML = `
+    <div class="stat-item"><span class="num">${TOOLS.length}</span><span class="lbl">Tools</span></div>
+    <div class="stat-item"><span class="num">${lectures.size}</span><span class="lbl">Lectures Covered</span></div>
+    <div class="stat-item"><span class="num">${rounds.size}</span><span class="lbl">Exam Rounds</span></div>
+  `;
+
+  // ── Filters (by round) ──
+  const roundOrder = Array.from(rounds).sort();
+  let activeFilter = 'all';
+
+  function buildFilterBar() {
+    const buttons = [{ key: 'all', label: 'All Tools' }].concat(
+      roundOrder.map(r => ({ key: r, label: r }))
+    );
+    filterBar.innerHTML = buttons.map(b =>
+      `<button data-key="${b.key}" class="${b.key === activeFilter ? 'active' : ''}">${b.label}</button>`
+    ).join('');
+    Array.from(filterBar.querySelectorAll('button')).forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.key;
+        buildFilterBar();
+        renderGrid();
+      };
+    });
+  }
+
+  // ── Card rendering ──
+  function roundPillClass(round) {
+    if (round === 'R1') return 'info';
+    if (round === 'R2') return 'gold';
+    return 'warn';
+  }
+
+  function renderGrid() {
+    const visible = TOOLS.filter(t => activeFilter === 'all' || t.round === activeFilter);
+    grid.innerHTML = visible.map(t => `
+      <a class="module-card" href="${t.href}">
+        <div class="num">${t.problem} &middot; ${t.lecture}</div>
+        <div class="ttl">${t.title}</div>
+        <div class="desc">${t.desc}</div>
+        <div class="card-tags">
+          <span class="tag-pill ${roundPillClass(t.round)}">${t.round} &middot; ${t.points}</span>
+          <span class="tag-pill">${t.clo}</span>
+          ${t.slides ? `<span class="tag-pill info">${t.slides}</span>` : ''}
+        </div>
+        <div class="meta">
+          <span>${t.lecture} &middot; ${t.round}</span>
+          <span class="go">Open tool &rarr;</span>
+        </div>
+      </a>
+    `).join('');
+    emptyState.style.display = visible.length ? 'none' : 'block';
+  }
+
+  buildFilterBar();
+  renderGrid();
+})();
+</script>
+
+</body></html>

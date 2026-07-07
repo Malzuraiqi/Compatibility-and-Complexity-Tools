@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>P47 · NL ⊊ PSPACE</title><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="tool-shell.css">
+<link rel="stylesheet" href="../presentation.css"><script src="../widget-loop.js"></script></head><body>
+<header class="tool-header"><div class="crumb"><a href="../index.html">← Student tools</a> · Problem 47 · Lecture 16 · Round 3 (40 pts)</div>
+<h1>NL ⊊ PSPACE · proven strict</h1><p class="sub">Via the space hierarchy theorem.</p>
+<div class="tags"><span class="tag-pill">CLO-5</span><span class="tag-pill warn">R3·40 pts</span><span class="tag-pill info">L16</span></div></header>
+<div class="wrap">
+<section><div class="section-label">1 · Big picture · what we're trying to prove</div>
+<p>We want to show that <strong>NL is a strictly smaller class than PSPACE</strong> — not just contained in it, but properly contained, with room to spare.</p>
+<div class="cols-2">
+  <div>
+    <h4>Definitions</h4>
+    <p><strong>NL</strong> = NSPACE(log n) — problems a <em>nondeterministic</em> Turing machine can solve using only O(log n) space.</p>
+    <p><strong>PSPACE</strong> = ⋃<sub>k</sub> SPACE(n<sup>k</sup>) — problems solvable with any <em>polynomial</em> amount of space, deterministic or not (they turn out to be the same).</p>
+  </div>
+  <div>
+    <div class="key-idea">Goal: <span class="math">NL ⊊ PSPACE</span> — a strict containment. NL is not just inside PSPACE, it's a proper, smaller subset.</div>
+    <p>Two theorems get us there:</p>
+    <ul>
+      <li><strong>Savitch's theorem</strong> — squeezes NL into a small deterministic space class.</li>
+      <li><strong>Space Hierarchy theorem</strong> — shows that small space class is strictly smaller than PSPACE.</li>
+    </ul>
+  </div>
+</div>
+<h4>Where NL sits already</h4>
+<div class="widget" style="max-height:300px;margin:14px auto;">
+  <svg width="920" height="170" viewBox="0 0 420 170" style="background:#fcfbf7;border-radius:6px;display:block;">
+    <defs>
+      <marker id="arrow1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"></path>
+      </marker>
+    </defs>
+    <g font-family="var(--sans), sans-serif" font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="14" y="56" width="78" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
+      <text x="53" y="84" dominant-baseline="middle" fill="var(--accent-strong)">L</text>
+      <line x1="92" y1="84" x2="108" y2="84" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow1)"></line>
+      <rect x="110" y="56" width="78" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
+      <text x="149" y="84" dominant-baseline="middle" fill="var(--accent-strong)">NL</text>
+      <line x1="188" y1="84" x2="204" y2="84" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow1)"></line>
+      <rect x="206" y="56" width="78" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
+      <text x="245" y="84" dominant-baseline="middle" fill="var(--accent-strong)">P</text>
+      <line x1="284" y1="84" x2="300" y2="84" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow1)"></line>
+      <rect x="302" y="56" width="104" height="56" rx="10" fill="var(--gold-soft)" stroke="var(--gold)"></rect>
+      <text x="354" y="84" dominant-baseline="middle" fill="var(--gold)">PSPACE</text>
+    </g>
+  </svg>
+  <p style="text-align:center;font-family:var(--sans);font-size:12px;color:var(--muted);margin:8px 0 0;padding-bottom:10px;">L ⊆ NL ⊆ P ⊆ PSPACE (all known, none strict yet)</p>
+</div>
+<div class="widget" style="max-width:640px;margin:14px auto;">
+<div class="widget-title">Memory needed to solve a problem of size n <span class="pill">Drag n →</span></div>
+<div class="controls" style="justify-content:center;">
+  <label>n = <b id="mem-n-label" style="font-family:var(--mono);">100</b>
+    <input type="range" id="mem-n" min="0" max="3" step="1" value="0" style="width:240px;">
+  </label>
+</div>
+<svg id="mem-svg" viewBox="0 0 640 130" style="background:#fcfbf7;border-radius:6px;"></svg>
+<script>(function(){
+  const vals=[100,1000,10000,100000];
+  const slider=document.getElementById('mem-n');
+  const label=document.getElementById('mem-n-label');
+  const svg=document.getElementById('mem-svg');
+  function render(){
+    const n=vals[+slider.value];
+    label.textContent=n.toLocaleString();
+    const nl=Math.ceil(Math.log2(n));
+    const ps=n*n;
+    const maxLog=Math.log10(100000*100000);
+    const barMax=460;
+    const nlW=Math.max(8,barMax*Math.log10(nl+1)/maxLog);
+    const psW=Math.max(8,barMax*Math.log10(ps+1)/maxLog);
+    svg.innerHTML=`
+      <g font-family="var(--sans), sans-serif" font-size="13">
+        <text x="10" y="28" font-weight="700" fill="var(--accent-strong)">NL ~ log n cells</text>
+        <rect x="10" y="38" width="${nlW}" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"></rect>
+        <text x="${20+nlW}" y="54" fill="var(--accent-strong)" font-weight="700">${nl} cells</text>
+        <text x="10" y="92" font-weight="700" fill="var(--gold)">PSPACE ~ n² cells</text>
+        <rect x="10" y="102" width="${psW}" height="22" rx="4" fill="var(--gold-soft)" stroke="var(--gold)"></rect>
+        <text x="${20+psW}" y="118" fill="var(--gold)" font-weight="700">${ps.toLocaleString()} cells</text>
+      </g>`;
+  }
+  slider.oninput=render;
+  render();
+})();</script>
+</div>
+</section>
+
+<section>
+  <div class="section-label">2 · Savitch's theorem · squaring the space</div>
+<div class="theorem-box"><div class="theorem-label">Savitch's theorem</div>
+<p style="margin:4px 0;" class="math-block">NSPACE(s(n)) ⊆ SPACE(s(n)²)</p>
+<p style="margin:4px 0;">for any space-constructible s(n) ≥ log n. Nondeterministic space can always be simulated deterministically — at the cost of squaring it.</p>
+</div>
+<p><strong>Applying it:</strong> since NL = NSPACE(log n), Savitch immediately gives</p>
+<p class="math-block">NL ⊆ SPACE(log² n)</p>
+<p>So a nondeterministic log-space machine can be simulated by a <em>deterministic</em> machine using only log² n space — still tiny compared to a polynomial.</p>
+<h4>Why this is true (the intuition)</h4>
+<ul>
+  <li><strong>Computation as reachability.</strong> Any Turing machine's run is a path through its <em>configuration graph</em>: nodes are configurations (state + tape + head position), edges are single steps.</li>
+  <li><strong>Accepting = a path exists.</strong> The machine accepts iff there's a path from the start configuration to some accepting configuration.</li>
+  <li><strong>Recursive midpoint trick.</strong> Instead of searching for the whole path at once, Savitch asks: "is there a <em>midpoint</em> configuration halfway there?" It checks each candidate midpoint by recursing on two half-length problems — reusing the same space for both halves.</li>
+</ul>
+<div class="widget">
+<div class="widget-title">Splitting a path at its midpoint</div>
+<svg viewBox="0 0 640 200" style="background:#fcfbf7;border-radius:6px;">
+  <g font-family="var(--sans), sans-serif" font-size="13" text-anchor="middle">
+    <line x1="80" y1="70" x2="320" y2="70" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"></line>
+    <line x1="320" y1="70" x2="560" y2="70" stroke="var(--info)" stroke-width="2" stroke-dasharray="6 4"></line>
+    <circle cx="80" cy="70" r="10" fill="var(--accent-soft)" stroke="var(--accent-strong)" stroke-width="2"></circle>
+    <circle cx="320" cy="70" r="10" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="2"></circle>
+    <circle cx="560" cy="70" r="10" fill="var(--info-soft)" stroke="var(--info)" stroke-width="2"></circle>
+    <text x="80" y="50" font-weight="700" fill="var(--accent-strong)">start</text>
+    <text x="320" y="50" font-weight="700" fill="var(--gold)">mid?</text>
+    <text x="560" y="50" font-weight="700" fill="var(--info)">accept</text>
+    <text x="200" y="110" fill="var(--accent-strong)">Half 1: path start → mid?</text>
+    <text x="440" y="110" fill="var(--info)">Half 2: path mid → accept?</text>
+    <text x="320" y="150" fill="var(--muted)" font-size="12">Try every candidate "mid" — recurse on both halves, reusing space</text>
+  </g>
+</svg>
+</div>
+</section>
+
+<section><div class="section-label">3 · Space hierarchy · finishing the proof</div>
+<div class="theorem-box"><div class="theorem-label">Space Hierarchy theorem</div>
+<p style="margin:4px 0;">If <span class="math">s₁(n) = o(s₂(n))</span> (s₁ grows strictly slower than s₂), then</p>
+<p style="margin:4px 0;" class="math-block">SPACE(s₁(n)) ⊊ SPACE(s₂(n))</p>
+<p style="margin:4px 0;">More space always buys you strictly more power, as long as the gap is big enough to notice.</p>
+</div>
+<p><strong>What this means:</strong> if you give a deterministic computer a strictly larger amount of space, it can unconditionally solve more problems. Specifically, if you increase the space by just a small factor (like a log factor), the larger class is strictly bigger (<span class="math">⊊</span>).</p>
+<p>Therefore, we can build a strict, growing chain of capabilities:</p>
+<p class="math-block">SPACE(log² n) ⊊ SPACE(log³ n) ⊊ SPACE(n) ⊊ SPACE(n²) ⊊ … ⊊ PSPACE</p>
+<div class="key-idea"><strong>Combining with Savitch:</strong> <span class="math">NL ⊆ SPACE(log² n) ⊊ PSPACE</span></div>
+<p><strong>Conclusion:</strong> a set contained in something that's strictly smaller than PSPACE is itself strictly smaller than PSPACE. So:</p>
+<p class="math-block" style="font-size:22px;font-weight:700;">NL ⊊ PSPACE</p>
+<div class="widget" style="max-width:420px;margin:14px auto;">
+<div class="widget-title">Nesting the classes</div>
+<svg viewBox="0 0 420 260" style="background:#fcfbf7;border-radius:6px;">
+  <g font-family="var(--sans), sans-serif" text-anchor="middle">
+    <rect x="10" y="10" width="400" height="240" rx="10" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="2"></rect>
+    <text x="70" y="34" font-size="14" font-weight="700" fill="var(--gold)">PSPACE</text>
+    <rect x="60" y="60" width="300" height="160" rx="10" fill="var(--info-soft)" stroke="var(--info)" stroke-width="2"></rect>
+    <text x="140" y="82" font-size="13" font-weight="700" fill="var(--info)">SPACE(log² n)</text>
+    <rect x="140" y="130" width="140" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
+    <text x="210" y="165" font-size="14" font-weight="700" fill="var(--accent-strong)">NL</text>
+  </g>
+</svg>
+<p style="text-align:center;font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:6px;">NL ⊆ SPACE(log² n) ⊊ PSPACE — and the outer box is strictly bigger than the inner one</p>
+</div>
+<h4>Watch the full chain build, step by step</h4>
+<div class="widget"><div class="widget-title">Strict separation through the chain <span class="pill">Auto-plays</span></div>
+<div class="controls"><button class="btn play-btn" id="np-run">⏸ Pause</button><button class="btn ghost" id="np-step">Step</button><button class="btn ghost" id="np-reset">Reset</button>
+<label class="speed-control">Speed <input type="range" id="np-speed" min="0.25" max="3" step="0.25" value="1"><span id="np-speed-label" style="font-family:var(--mono);min-width:28px;">1×</span></label></div>
+<svg id="np-svg" viewBox="0 0 760 280" class="svg-anim" style="background:#fcfbf7;border-radius:6px;"></svg>
+<div class="explain-panel" id="np-explain"></div></div>
+</section>
+
+<section><div class="section-label">3 · Pitfalls</div>
+<ul style="margin:6px 0 0 20px;">
+  <li><strong>Hierarchy theorems separate same-resource classes.</strong> SPACE(f) ⊊ SPACE(f · log) — same resource, more of it. Hierarchy doesn't compare time vs space, or det vs nondet.</li>
+  <li><strong>NL ⊊ PSPACE is the cleanest separation we have around the polynomial-space scale.</strong> NL ⊊ P, P ⊊ NP, NL ⊊ P ⊊ NP ⊊ PSPACE — all but NL ⊊ PSPACE are open.</li>
+  <li><strong>The quadratic gap matters.</strong> Savitch's log²n bound is the tightest known for general NSPACE → SPACE conversion. Tightening this is a major open problem.</li>
+</ul>
+
+<div class="section-label">4 · Q&amp;A defence notes</div><ul class="qa-list">
+<li><div class="q">Q1. Why Savitch?</div><div class="a">NL = NSPACE(log n) ⊆ SPACE(log² n) by Savitch. This is what gets nondeterministic log space inside deterministic poly space. Without Savitch, we'd have no easy comparison between NSPACE(log n) and any SPACE class.</div></li>
+<li><div class="q">Q2. Why is the chain "strict everywhere"?</div><div class="a">Each inclusion in SPACE(log² n) ⊊ SPACE(log² n · log) ⊊ … is by the Space Hierarchy Theorem. Each step uses the same diagonalisation technique to find a language one level can't decide but the next level can.</div></li>
+<li><div class="q">Q3. Why don't we know NL ⊊ P or P ⊊ NP?</div><div class="a">Those comparisons span different resource types — nondeterministic space vs deterministic time, or deterministic time vs nondeterministic time. Hierarchy theorems only separate same-resource bounds. Cross-resource separations require new techniques.</div></li>
+<li><div class="q">Q4. What's known about NL vs P?</div><div class="a">NL ⊆ P (trivially). Whether NL ⊊ P is open. Many believe yes; no proof exists.</div></li>
+</ul>
+
+<div class="section-label">5 · Where to read more</div>
+<p><strong>Sipser:</strong> Theorem 9.10 (Time Hierarchy), §9.1 (Space Hierarchy), Theorem 8.5 (Savitch). <strong>Lecture notes:</strong> Module 7 slide 5. <strong>Companion problems:</strong> P35 (PSPACE = NPSPACE), P46 (time hierarchy).</p>
+</section></div><footer class="foot">P47 · BCS 402 · Dr. Arash Kermani · CUD</footer>
+<script>(function(){
+const classes=[{name:'NL',time:'NSPACE(log n)'},{name:'SPACE(log²n)',time:'Savitch'},{name:'SPACE(log³n)',time:'hierarchy'},{name:'SPACE(n)',time:'L = NSPACE(n) ⊆ SPACE(n²) etc.'},{name:'PSPACE',time:'⋃ SPACE(n^k)'}];
+let i=0;
+function render(){
+  let s=''; s+=`<text x="380" y="30" text-anchor="middle" font-family="var(--sans), sans-serif" font-size="14" font-weight="700">NL ⊆ SPACE(log²n) ⊊ … ⊊ PSPACE</text>`;
+  classes.forEach((c,k)=>{const y=70+k*38, shown=k<=i;
+    s+=`<text x="120" y="${y}" font-family="ui-monospace, monospace" font-size="14" font-weight="bold" fill="${shown?'var(--accent-strong)':'#bbb'}" opacity="${shown?1:0.3}">${c.name}</text>`;
+    s+=`<text x="300" y="${y}" font-family="var(--sans), sans-serif" font-size="12" fill="${shown?'var(--muted)':'#bbb'}" opacity="${shown?1:0.3}">${c.time}</text>`;
+    if(k<classes.length-1 && k<i) s+=`<text x="400" y="${y+18}" font-family="var(--sans), sans-serif" font-size="14" fill="var(--accent)">⊊</text>`;
+  });
+  document.getElementById('np-svg').innerHTML=s;
+  const m=['NL = nondet log space.','Savitch: NL ⊆ SPACE(log²n).','Hierarchy: SPACE(log²n) ⊊ SPACE(log³n).','SPACE(log³n) ⊊ SPACE(n).','SPACE(n) ⊊ … ⊊ PSPACE. <strong>So NL ⊊ PSPACE strictly.</strong>'];
+  document.getElementById('np-explain').innerHTML=`<div class="step-num">Step ${i+1}/${classes.length}</div><p style="margin:4px 0;">${m[Math.min(i,m.length-1)]}</p>`;
+}
+function step(){ if(i<classes.length-1)i++; render(); }
+function reset(){ i=0; render(); }
+function atEnd(){ return i>=classes.length-1; }
+WidgetLoop.create({runBtn:document.getElementById('np-run'),stepBtn:document.getElementById('np-step'),resetBtn:document.getElementById('np-reset'),speedSlider:document.getElementById('np-speed'),speedLabel:document.getElementById('np-speed-label'),doStep:step,atEnd,doReset:reset,baseStepMs:2500,baseLoopMs:5500,autoStartMs:1500});
+reset();
+})();</script><script src="../presentation.js"></script>
+</body></html>
