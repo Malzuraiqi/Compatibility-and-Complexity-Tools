@@ -106,6 +106,130 @@
     text-transform: uppercase;
     color: var(--muted);
   }
+
+  /* ── Paper / PDF popup button ── */
+  .paper-btn-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 0;
+  }
+  .paper-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    background: var(--paper);
+    color: var(--accent-strong);
+    border: 1px solid var(--accent-soft);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .08s;
+  }
+  .paper-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .paper-btn:active { transform: scale(0.98); }
+  .paper-btn .icon { font-size: 16px; line-height: 1; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--paper);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 780px;
+    height: 86vh;
+    max-height: 860px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25);
+    overflow: hidden;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(180deg, #fffefb 0%, #f5f1e6 100%);
+    flex-shrink: 0;
+  }
+  .modal-header .modal-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-header .modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-header a.tab-link {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--accent-soft);
+  }
+  .modal-close {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--paper);
+    color: var(--muted);
+    border: 1px solid var(--rule-strong);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .modal-close:hover { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+  .modal-body {
+    flex: 1;
+    min-height: 0;
+    background: var(--code-bg);
+  }
+  .modal-body iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .modal-fallback {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+  }
+  @media (max-width: 600px) {
+    .modal-box { height: 92vh; }
+  }
 </style>
 </head>
 <body>
@@ -129,6 +253,12 @@
     </div>
 
     <div class="stats-strip" id="stats-strip"></div>
+
+    <div class="paper-btn-wrap">
+      <button class="paper-btn" id="open-paper-btn">
+        <span class="icon">📄</span> Read the companion IEEE paper
+      </button>
+    </div>
   </section>
 
   <section style="border-top:0;">
@@ -144,6 +274,22 @@
 </div>
 
 <footer class="foot">Mohammed Al Zuraiqi · BCS 402 · Dr. Arash Kermani · CUD</footer>
+
+<!-- ── Paper popup modal ── -->
+<div class="modal-overlay" id="paper-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">📄 IEEE Paper &middot; Real-World Perspectives on P10, P30 &amp; P47</div>
+      <div class="modal-actions">
+        <a class="tab-link" id="paper-open-tab" href="paper.pdf" target="_blank" rel="noopener">Open in new tab</a>
+        <button class="modal-close" id="paper-close-btn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="paper-modal-body">
+      <iframe id="paper-iframe" src="" title="IEEE companion paper"></iframe>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -249,6 +395,40 @@
 
   buildFilterBar();
   renderGrid();
+
+  // ── Paper popup ──
+  // Filename of the PDF, sitting next to this index.html in the main folder.
+  const PAPER_PATH = 'paper.pdf';
+
+  const paperModal = document.getElementById('paper-modal');
+  const paperIframe = document.getElementById('paper-iframe');
+  const openBtn = document.getElementById('open-paper-btn');
+  const closeBtn = document.getElementById('paper-close-btn');
+  const openTabLink = document.getElementById('paper-open-tab');
+  const modalBody = document.getElementById('paper-modal-body');
+
+  openTabLink.setAttribute('href', PAPER_PATH);
+
+  function openPaper() {
+    if (!paperIframe.getAttribute('src')) {
+      paperIframe.setAttribute('src', PAPER_PATH);
+    }
+    paperModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePaper() {
+    paperModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  openBtn.onclick = openPaper;
+  closeBtn.onclick = closePaper;
+  paperModal.addEventListener('click', (e) => {
+    if (e.target === paperModal) closePaper();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && paperModal.classList.contains('open')) closePaper();
+  });
 })();
 </script>
 
